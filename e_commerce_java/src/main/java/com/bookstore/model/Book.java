@@ -76,6 +76,15 @@ public class Book {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    @Column(name = "tiki_product_id", unique = true, length = 40)
+    private String tikiProductId;
+
+    @Column(name = "source_rating_average")
+    private Double sourceRatingAverage;
+
+    @Column(name = "source_review_count")
+    private Integer sourceReviewCount;
+
     public Book() {
         this.createdAt = LocalDateTime.now();
     }
@@ -288,4 +297,11 @@ public class Book {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
+
+    public String getTikiProductId() { return tikiProductId; }
+    public void setTikiProductId(String tikiProductId) { this.tikiProductId = tikiProductId; }
+    public Double getSourceRatingAverage() { return sourceRatingAverage; }
+    public void setSourceRatingAverage(Double sourceRatingAverage) { this.sourceRatingAverage = sourceRatingAverage; }
+    public Integer getSourceReviewCount() { return sourceReviewCount; }
+    public void setSourceReviewCount(Integer sourceReviewCount) { this.sourceReviewCount = sourceReviewCount; }
 }

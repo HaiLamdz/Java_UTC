@@ -38,4 +38,6 @@ public interface BookRepository extends JpaRepository<Book, Long> {
      * Lấy top sách mới nhất
      */
     List<Book> findTop8ByOrderByCreatedAtDesc();
+
+    List<Book> findByTikiProductIdIsNotNull();
 }

@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${book.title} + ' - BookStore Nhà Sách'">Chi tiết tác phẩm</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=12)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=25)}">
 </head>
 <body>
 
     <!-- Header Fragment -->
     <div th:replace="~{layout/header :: header}"></div>
 
-    <main class="container">
+    <main class="container book-detail-page">
         <!-- Alerts Fragment -->
         <div th:replace="~{layout/alerts :: alerts}"></div>
 
@@ -30,7 +30,7 @@
         <div class="detail-layout">
             <!-- Left Column: Book Cover, Đặc điểm nổi bật + Nút Tóm tắt AI kiểu Tiki & Assurances -->
             <div class="detail-cover-col">
-                <img th:src="${book.imageUrl}" th:alt="${book.title}" class="detail-cover-img" id="productCoverImg">
+                <img th:src="${book.imageUrl}" th:alt="${book.title}" class="detail-cover-img" id="productCoverImg" onerror="this.onerror=null;this.src='/images/book-cover-placeholder.svg';">
 
                 <!-- KHỐI ĐẶC ĐIỂM NỔI BẬT & NÚT MỞ TRỢ LÝ AI (GIỐNG TIKI) -->
                 <div class="tiki-highlights-card">
@@ -112,6 +112,11 @@
             <div class="detail-info-col">
                 <span class="detail-category-badge" th:text="${book.category != null ? book.category.name : 'Sách Tuyển Chọn'}">Thể loại</span>
                 <h1 class="detail-book-title" th:text="${book.title}">Tên cuốn sách</h1>
+                <a class="detail-rating-link" href="#reviews">
+                    <strong th:text="${#numbers.formatDecimal(reviewAverage, 1, 1)}">0.0</strong>
+                    <span class="detail-rating-stars" aria-hidden="true"><i th:each="star : ${#numbers.sequence(1, 5)}" th:classappend="${reviewAverage >= star} ? 'is-filled' : ''">★</i></span>
+                    <span th:text="'(' + ${reviewCount} + ' đánh giá)'">(0 đánh giá)</span>
+                </a>
 
                 <div class="detail-meta-list">
                     <div>Tác giả: <strong th:text="${book.author}">Tác giả</strong></div>
@@ -133,7 +138,7 @@
                                 th:class="'variant-pill-btn ' + (${v.id == defaultVariant.id} ? 'active' : '')"
                                 th:data-id="${v.id}"
                                 th:data-name="${v.variantName}"
-                                th:data-sku="${v.sku}"
+                                th:data-sku="${v.sku != null && #strings.startsWith(v.sku, 'TIKI-') ? 'BOOK-' + book.id : v.sku}"
                                 th:data-price="${v.price}"
                                 th:data-original-price="${v.originalPrice}"
                                 th:data-stock="${v.stockQuantity}"
@@ -146,7 +151,11 @@
                     </div>
                 </div>
 
+            </div>
+
+            <aside class="detail-buy-col" aria-label="Thông tin đặt mua">
                 <!-- DYNAMIC PRICE DISPLAY -->
+                <section class="detail-purchase-panel" aria-label="TÃ¹y chá»n mua sÃ¡ch">
                 <div class="detail-price-strip">
                     <span class="detail-price-main" id="displayPrice"
                           th:text="${#numbers.formatDecimal(defaultVariant.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">100.000 đ</span>
@@ -162,7 +171,7 @@
 
                 <!-- STOCK & SKU INFO -->
                 <div class="detail-sku-strip">
-                    <span>Mã định danh SKU: <code class="detail-sku-code" id="displaySku" th:text="${defaultVariant.sku}">SKU-01</code></span>
+                    <span>Mã sản phẩm: <code class="detail-sku-code" id="displaySku" th:text="${defaultVariant.sku != null && #strings.startsWith(defaultVariant.sku, 'TIKI-') ? 'BOOK-' + book.id : defaultVariant.sku}">BOOK-01</code></span>
                     <span>&bull;</span>
                     <span>Trạng thái:
                         <strong id="displayStockStatus"
@@ -199,6 +208,29 @@
                         </div>
                     </div>
                 </form>
+                </section>
+
+            </aside>
+
+            <section class="detail-delivery-card" aria-labelledby="deliveryTitle">
+                <h2 id="deliveryTitle">Thông tin vận chuyển</h2>
+                <div class="detail-delivery-row">
+                    <span class="delivery-pin" aria-hidden="true">⌖</span>
+                    <div>
+                        <strong>Địa chỉ nhận hàng</strong>
+                        <p>Chọn địa chỉ ở bước thanh toán để xem thời gian và phí giao hàng.</p>
+                    </div>
+                </div>
+                <div class="detail-delivery-row">
+                    <span class="delivery-box" aria-hidden="true">▣</span>
+                    <div>
+                        <strong>Đóng gói sách cẩn thận</strong>
+                        <p>Đơn hàng được chuẩn bị theo phiên bản bìa bạn đã chọn.</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="detail-description-col">
 
                 <!-- DESCRIPTION & SAMPLE PDF PREVIEW -->
                 <div class="detail-description-section">
@@ -236,6 +268,104 @@
                     </details>
                 </div>
             </div>
+        <section class="reader-reviews" id="reviews" aria-labelledby="reviewsTitle">
+            <div class="reviews-heading">
+                <div>
+                    <span class="reviews-eyebrow">Đánh giá sản phẩm</span>
+                    <h2 id="reviewsTitle">Khách hàng đánh giá</h2>
+                    <p>Cảm nhận từ bạn đọc đã chia sẻ về cuốn sách.</p>
+                </div>
+                <div class="reviews-overview">
+                    <strong class="reviews-average" th:text="${#numbers.formatDecimal(reviewAverage, 1, 1)}">0.0</strong>
+                    <div class="review-stars" aria-label="Điểm đánh giá trung bình">
+                        <span th:each="star : ${#numbers.sequence(1, 5)}"
+                              th:classappend="${reviewAverage >= star - 0.5} ? 'filled' : ''">★</span>
+                    </div>
+                    <span class="reviews-count" th:text="${reviewCount} + ' đánh giá'">0 đánh giá</span>
+                </div>
+            </div>
+
+            <div class="reviews-content">
+                <form class="review-form" th:if="${currentUser != null}"
+                      th:action="@{/books/{id}/reviews(id=${book.id})}" method="post">
+                    <div class="review-form-heading">
+                        <span class="review-form-icon">✦</span>
+                        <div>
+                            <h3 th:text="${currentBookReview != null ? 'Cập nhật đánh giá của bạn' : 'Viết đánh giá'}">Viết đánh giá</h3>
+                            <p>Mỗi tài khoản có một đánh giá cho mỗi cuốn sách.</p>
+                        </div>
+                    </div>
+
+                    <label class="review-field-label">Bạn chấm cuốn sách này thế nào?</label>
+                    <div class="review-rating-options" role="radiogroup" aria-label="Số sao đánh giá">
+                        <label th:each="star : ${#numbers.sequence(1, 5)}" class="review-rating-option">
+                            <input type="radio" name="rating" th:value="${star}" required
+                                   th:checked="${currentBookReview != null && currentBookReview.rating == star}">
+                            <span th:text="${star} + ' sao'">5 sao</span>
+                            <b>★</b>
+                        </label>
+                    </div>
+
+                    <label class="review-field-label" for="reviewComment">Cảm nhận của bạn</label>
+                    <textarea id="reviewComment" name="comment" rows="5" maxlength="1000" required
+                              placeholder="Điều gì khiến cuốn sách này đáng đọc?"
+                              th:text="${currentBookReview != null ? currentBookReview.comment : ''}"></textarea>
+                    <p class="review-form-error" th:if="${reviewError}" th:text="${reviewError}"></p>
+                    <div class="review-form-footer">
+                        <span>Tối đa 1.000 ký tự</span>
+                        <button type="submit" class="btn btn-primary">
+                            <span th:text="${currentBookReview != null ? 'Lưu thay đổi' : 'Gửi đánh giá'}">Gửi đánh giá</span>
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+                </form>
+
+                <aside class="review-login-card" th:if="${currentUser == null}">
+                    <span class="review-login-icon">✦</span>
+                    <h3>Mỗi góc nhìn đều đáng quý</h3>
+                    <p>Đăng nhập để chia sẻ cảm nhận và giúp cộng đồng chọn sách.</p>
+                    <a href="/login" class="btn btn-primary">Đăng nhập để đánh giá</a>
+                </aside>
+
+                <div class="review-list">
+                    <article class="review-card" th:each="review : ${tikiReviews}">
+                        <div class="review-card-top">
+                            <div class="review-reader-avatar" th:text="${#strings.substring(review.reviewerName ?: 'T', 0, 1)}">T</div>
+                            <div class="review-reader-details">
+                                <strong th:text="${review.reviewerName ?: 'Người mua'}">Người mua</strong>
+                                <time th:if="${review.reviewedAt != null}" th:datetime="${review.reviewedAt}"
+                                      th:text="${#temporals.format(review.reviewedAt, 'dd/MM/yyyy')}">01/01/2026</time>
+                            </div>
+                            <div class="review-stars review-card-stars"><span th:text="${review.rating} + ' / 5 sao'">5 / 5 sao</span></div>
+                        </div>
+                        <p class="review-comment" th:text="${review.content ?: 'Độc giả đánh giá sản phẩm.'}"></p>
+                    </article>
+                    <article class="review-empty" th:if="${bookReviews.isEmpty() && tikiReviews.isEmpty()}">
+                        <span>✧</span>
+                        <h3>Cuốn sách đang chờ đánh giá đầu tiên</h3>
+                        <p>Hãy là người đầu tiên chia sẻ cảm nhận của bạn.</p>
+                    </article>
+
+                    <article class="review-card" th:each="review : ${bookReviews}">
+                        <div class="review-card-top">
+                            <div class="review-reader-avatar"
+                                 th:text="${#strings.substring(review.user.fullName, 0, 1)}">A</div>
+                            <div class="review-reader-details">
+                                <strong th:text="${review.user.fullName}">Bạn đọc</strong>
+                                <time th:datetime="${review.createdAt}"
+                                      th:text="${#temporals.format(review.createdAt, 'dd/MM/yyyy')}">01/01/2026</time>
+                            </div>
+                            <div class="review-stars review-card-stars" aria-label="Số sao">
+                                <span th:each="star : ${#numbers.sequence(1, 5)}"
+                                      th:classappend="${review.rating >= star} ? 'filled' : ''">★</span>
+                            </div>
+                        </div>
+                        <p class="review-comment" th:text="${review.comment}">Cảm nhận của bạn đọc.</p>
+                        <span class="review-edited" th:if="${review.updatedAt != null}">Đã cập nhật</span>
+                    </article>
+                </div>
+            </div>
+        </section>
         </div>
     </main>
 
@@ -591,7 +721,7 @@
             return `
                 <div class="ai-mini-product-card">
                     <a href="/books/${card.bookId}">
-                        <img src="${escapeHtml(card.imageUrl || '')}" alt="${escapeHtml(card.title)}" class="ai-mini-product-img">
+                        <img src="${escapeHtml(card.imageUrl || '')}" alt="${escapeHtml(card.title)}" class="ai-mini-product-img" onerror="this.onerror=null;this.src='/images/book-cover-placeholder.svg';">
                     </a>
                     <div class="ai-mini-product-info">
                         <a href="/books/${card.bookId}" class="ai-mini-product-title">${escapeHtml(card.title)}</a>

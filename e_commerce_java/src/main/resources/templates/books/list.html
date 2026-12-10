@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tủ Sách &amp; Ấn Bản &mdash; BookStore</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=12)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=13)}">
 </head>
 <body>
 
@@ -65,7 +65,7 @@
             <div class="book-grid" th:unless="${books.isEmpty()}">
                 <article th:each="book : ${books}" class="book-card">
                     <a th:href="@{/books/{id}(id=${book.id})}" class="book-card-cover-wrap">
-                        <img th:src="${book.imageUrl}" th:alt="${book.title}" class="book-card-cover">
+                        <img th:src="${book.imageUrl}" th:alt="${book.title}" class="book-card-cover" onerror="this.onerror=null;this.src='/images/book-cover-placeholder.svg';">
                         <span class="badge-variant-count" th:if="${book.variants.size() > 1}"
                               th:text="${book.variants.size()} + ' ấn bản'">3 ấn bản</span>
                     </a>
@@ -82,6 +82,10 @@
                                 <small class="price-prefix">Từ</small>
                                 <span th:text="${#numbers.formatDecimal(book.minPrice, 0, 'COMMA', 0, 'POINT')} + '₫'">85.000₫</span>
                             </span>
+                        </div>
+                        <div th:if="${book.sourceRatingAverage != null}" style="font-size:0.78rem;color:#a16207;margin-top:5px;">
+                            <span>★ </span><span th:text="${book.sourceRatingAverage}"></span>
+                            <span th:text="' · ' + ${book.sourceReviewCount} + ' đánh giá'"></span>
                         </div>
                     </div>
                 </article>

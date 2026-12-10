@@ -6,7 +6,9 @@ import com.bookstore.model.Book;
 import com.bookstore.model.BookVariant;
 import com.bookstore.repository.BookAiSummaryRepository;
 import com.bookstore.repository.BookRepository;
+import com.bookstore.repository.BookReviewRepository;
 import com.bookstore.repository.BookVariantRepository;
+import com.bookstore.repository.UserRepository;
 import com.bookstore.service.AiBookSummaryService;
 import com.bookstore.service.InventoryService;
 import com.bookstore.service.PreviewDocumentService;
@@ -49,6 +51,12 @@ class AiBookSummaryIntegrationTest {
     private BookAiSummaryRepository summaryRepository;
 
     @Autowired
+    private BookReviewRepository bookReviewRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
     private AiBookSummaryService aiBookSummaryService;
 
     @Autowired
@@ -59,6 +67,38 @@ class AiBookSummaryIntegrationTest {
 
     @Autowired
     private InventoryService inventoryService;
+
+    @Test
+    void shouldRenderBookReviewsAndAllowCustomerToCreateAndUpdateOneReview() throws Exception {
+        Book book = bookRepository.findAll().get(0);
+        var customer = userRepository.findByUsername("nguyenvana").orElseThrow();
+
+        mockMvc.perform(get("/books/" + book.getId()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("reader-reviews")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Độc giả nói gì về cuốn sách?")));
+
+        mockMvc.perform(post("/books/" + book.getId() + "/reviews")
+                        .param("rating", "5")
+                        .param("comment", "Một cuốn sách rất đáng đọc.")
+                        .sessionAttr("CLIENT_USER", customer))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/books/" + book.getId() + "#reviews"));
+
+        mockMvc.perform(get("/books/" + book.getId()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Một cuốn sách rất đáng đọc.")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("5.0")));
+
+        mockMvc.perform(post("/books/" + book.getId() + "/reviews")
+                        .param("rating", "4")
+                        .param("comment", "Đọc lại vẫn có nhiều điều hay.")
+                        .sessionAttr("CLIENT_USER", customer))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(bookReviewRepository.countByBook_Id(book.getId())).isEqualTo(1);
+        assertThat(bookReviewRepository.averageRatingForBook(book.getId())).isEqualTo(4.0);
+    }
 
     @Test
     void shouldRenderTikiStyleAiDrawerAndSupportSummaryChatAndQuickCart() throws Exception {

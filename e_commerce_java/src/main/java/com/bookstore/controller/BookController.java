@@ -5,12 +5,19 @@ import com.bookstore.dto.AiChatResponse;
 import com.bookstore.dto.AiSummaryDto;
 import com.bookstore.model.Book;
 import com.bookstore.model.BookVariant;
+import com.bookstore.model.User;
+import com.bookstore.service.BookReviewService;
 import com.bookstore.service.AiBookSummaryService;
 import com.bookstore.service.BookService;
+import com.bookstore.model.TikiReview;
+import com.bookstore.repository.TikiBookRepository;
+import com.bookstore.repository.TikiReviewRepository;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -20,17 +27,27 @@ public class BookController {
 
     private final BookService bookService;
     private final AiBookSummaryService aiBookSummaryService;
+    private final BookReviewService bookReviewService;
+    private final TikiBookRepository tikiBookRepository;
+    private final TikiReviewRepository tikiReviewRepository;
 
-    public BookController(BookService bookService, AiBookSummaryService aiBookSummaryService) {
+    public BookController(BookService bookService,
+                          AiBookSummaryService aiBookSummaryService,
+                          BookReviewService bookReviewService,
+                          TikiBookRepository tikiBookRepository,
+                          TikiReviewRepository tikiReviewRepository) {
         this.bookService = bookService;
         this.aiBookSummaryService = aiBookSummaryService;
+        this.bookReviewService = bookReviewService;
+        this.tikiBookRepository = tikiBookRepository;
+        this.tikiReviewRepository = tikiReviewRepository;
     }
 
     /**
      * Trang chi tiết sách: Hiển thị thông tin sách, các biến thể và Trợ lý AI kiểu Tiki
      */
     @GetMapping("/books/{id}")
-    public String bookDetails(@PathVariable("id") Long id, Model model) {
+    public String bookDetails(@PathVariable("id") Long id, Model model, HttpSession session) {
         Book book = bookService.getBookById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sách với ID: " + id));
 
@@ -38,7 +55,44 @@ public class BookController {
 
         model.addAttribute("book", book);
         model.addAttribute("defaultVariant", defaultVariant);
+        User currentUser = (User) session.getAttribute("CLIENT_USER");
+        BookReviewService.ReviewData reviewData = bookReviewService.getReviewData(id, currentUser);
+        long importedCount = book.getSourceReviewCount() == null ? 0 : book.getSourceReviewCount();
+        double importedAverage = book.getSourceRatingAverage() == null ? 0.0 : book.getSourceRatingAverage();
+        long totalReviewCount = reviewData.count() + importedCount;
+        double totalReviewAverage = totalReviewCount == 0 ? 0.0
+                : (reviewData.average() * reviewData.count() + importedAverage * importedCount) / totalReviewCount;
+        model.addAttribute("reviewCount", totalReviewCount);
+        model.addAttribute("reviewAverage", totalReviewAverage);
+        model.addAttribute("bookReviews", reviewData.latest());
+        model.addAttribute("currentBookReview", reviewData.currentUserReview());
+        var tikiReviews = book.getTikiProductId() == null ? java.util.List.<TikiReview>of()
+                : tikiBookRepository.findByTikiProductId(book.getTikiProductId())
+                .map(source -> tikiReviewRepository.findByTikiBookIdOrderByReviewedAtDesc(source.getId()))
+                .orElse(java.util.List.of());
+        model.addAttribute("tikiReviews", tikiReviews);
         return "books/detail";
+    }
+
+    @PostMapping("/books/{id}/reviews")
+    public String saveBookReview(@PathVariable("id") Long id,
+                                 @RequestParam int rating,
+                                 @RequestParam String comment,
+                                 HttpSession session,
+                                 RedirectAttributes redirectAttributes) {
+        User currentUser = (User) session.getAttribute("CLIENT_USER");
+        if (currentUser == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Vui lòng đăng nhập để gửi đánh giá.");
+            return "redirect:/login";
+        }
+
+        try {
+            bookReviewService.saveReview(id, currentUser, rating, comment);
+            redirectAttributes.addFlashAttribute("successMessage", "Cảm ơn bạn đã chia sẻ cảm nhận về cuốn sách!");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("reviewError", ex.getMessage());
+        }
+        return "redirect:/books/" + id + "#reviews";
     }
 
     /**
