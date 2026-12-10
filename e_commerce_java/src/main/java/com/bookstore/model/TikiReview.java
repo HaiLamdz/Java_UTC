@@ -22,9 +22,15 @@ public class TikiReview {
     private Long tikiBookId;
     public Long getId() { return id; }
     public String getTikiReviewId() { return tikiReviewId; }
+    public void setTikiReviewId(String tikiReviewId) { this.tikiReviewId = tikiReviewId; }
     public String getReviewerName() { return reviewerName; }
+    public void setReviewerName(String reviewerName) { this.reviewerName = reviewerName; }
     public Integer getRating() { return rating; }
+    public void setRating(Integer rating) { this.rating = rating; }
     public String getContent() { return content; }
+    public void setContent(String content) { this.content = content; }
     public LocalDateTime getReviewedAt() { return reviewedAt; }
+    public void setReviewedAt(LocalDateTime reviewedAt) { this.reviewedAt = reviewedAt; }
     public Long getTikiBookId() { return tikiBookId; }
+    public void setTikiBookId(Long tikiBookId) { this.tikiBookId = tikiBookId; }
 }

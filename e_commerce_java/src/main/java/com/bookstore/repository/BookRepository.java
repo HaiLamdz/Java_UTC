@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BookRepository extends JpaRepository<Book, Long> {
@@ -40,4 +41,6 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     List<Book> findTop8ByOrderByCreatedAtDesc();
 
     List<Book> findByTikiProductIdIsNotNull();
+
+    Optional<Book> findByTikiProductId(String tikiProductId);
 }

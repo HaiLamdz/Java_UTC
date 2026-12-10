@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface TikiReviewRepository extends JpaRepository<TikiReview, Long> {
     List<TikiReview> findByTikiBookIdOrderByReviewedAtDesc(Long tikiBookId);
+    boolean existsByTikiReviewId(String tikiReviewId);
 }

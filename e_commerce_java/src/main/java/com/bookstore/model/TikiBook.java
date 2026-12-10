@@ -17,4 +17,5 @@ public class TikiBook {
     private String tikiProductId;
     public Long getId() { return id; }
     public String getTikiProductId() { return tikiProductId; }
+    public void setTikiProductId(String tikiProductId) { this.tikiProductId = tikiProductId; }
 }
