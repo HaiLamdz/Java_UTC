@@ -9,9 +9,6 @@ import com.bookstore.model.User;
 import com.bookstore.service.BookReviewService;
 import com.bookstore.service.AiBookSummaryService;
 import com.bookstore.service.BookService;
-import com.bookstore.model.TikiReview;
-import com.bookstore.repository.TikiBookRepository;
-import com.bookstore.repository.TikiReviewRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -28,19 +25,13 @@ public class BookController {
     private final BookService bookService;
     private final AiBookSummaryService aiBookSummaryService;
     private final BookReviewService bookReviewService;
-    private final TikiBookRepository tikiBookRepository;
-    private final TikiReviewRepository tikiReviewRepository;
 
     public BookController(BookService bookService,
                           AiBookSummaryService aiBookSummaryService,
-                          BookReviewService bookReviewService,
-                          TikiBookRepository tikiBookRepository,
-                          TikiReviewRepository tikiReviewRepository) {
+                          BookReviewService bookReviewService) {
         this.bookService = bookService;
         this.aiBookSummaryService = aiBookSummaryService;
         this.bookReviewService = bookReviewService;
-        this.tikiBookRepository = tikiBookRepository;
-        this.tikiReviewRepository = tikiReviewRepository;
     }
 
     /**
@@ -66,11 +57,6 @@ public class BookController {
         model.addAttribute("reviewAverage", totalReviewAverage);
         model.addAttribute("bookReviews", reviewData.latest());
         model.addAttribute("currentBookReview", reviewData.currentUserReview());
-        var tikiReviews = book.getTikiProductId() == null ? java.util.List.<TikiReview>of()
-                : tikiBookRepository.findByTikiProductId(book.getTikiProductId())
-                .map(source -> tikiReviewRepository.findByTikiBookIdOrderByReviewedAtDesc(source.getId()))
-                .orElse(java.util.List.of());
-        model.addAttribute("tikiReviews", tikiReviews);
         return "books/detail";
     }
 
