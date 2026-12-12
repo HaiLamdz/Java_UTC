@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BookStore &mdash; Ấn Bản &amp; Tri Thức</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=8)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=9)}">
 </head>
 <body>
 
@@ -82,7 +82,7 @@
                 <div class="book-scroll-shelf" id="featuredShelf">
                     <article th:each="book : ${featuredBooks}" class="book-card">
                         <a th:href="@{/books/{id}(id=${book.id})}" class="book-card-cover-wrap">
-                            <img th:src="${book.imageUrl}" th:alt="${book.title}" class="book-card-cover">
+                            <img th:src="${book.imageUrl}" th:alt="${book.title}" class="book-card-cover" onerror="this.onerror=null;this.src='/images/book-cover-placeholder.svg';">
                             <span class="badge-variant-count" th:if="${book.variants.size() > 1}"
                                   th:text="${book.variants.size()} + ' ấn bản'">3 ấn bản</span>
                         </a>
@@ -152,7 +152,7 @@
                 <div class="book-scroll-shelf" id="latestShelf">
                     <article th:each="book : ${latestBooks}" class="book-card">
                         <a th:href="@{/books/{id}(id=${book.id})}" class="book-card-cover-wrap">
-                            <img th:src="${book.imageUrl}" th:alt="${book.title}" class="book-card-cover">
+                            <img th:src="${book.imageUrl}" th:alt="${book.title}" class="book-card-cover" onerror="this.onerror=null;this.src='/images/book-cover-placeholder.svg';">
                             <span class="badge-variant-count" th:if="${book.variants.size() > 1}"
                                   th:text="${book.variants.size()} + ' ấn bản'">2 ấn bản</span>
                         </a>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 820" role="img" aria-labelledby="title desc">
+  <title id="title">Book cover placeholder</title>
+  <desc id="desc">An elegant illustrated book on a warm paper background</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f0e5"/>
+      <stop offset="1" stop-color="#e7dfcd"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#234c3c"/>
+      <stop offset="1" stop-color="#102b24"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="820" fill="url(#paper)"/>
+  <circle cx="480" cy="130" r="160" fill="#d5c39f" opacity=".28"/>
+  <rect x="112" y="94" width="376" height="632" rx="8" fill="url(#cover)"/>
+  <path d="M142 94v632" stroke="#d8b589" stroke-width="5" opacity=".8"/>
+  <path d="M188 286h224M188 306h180" stroke="#d8b589" stroke-width="3" opacity=".55"/>
+  <g transform="translate(300 400)" fill="none" stroke="#ead8b7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-86-54c32-15 60-12 86 5v112c-26-17-54-20-86-5z"/>
+    <path d="M86-54c-32-15-60-12-86 5v112c26-17 54-20 86-5z"/>
+    <path d="M0-49v111"/>
+  </g>
+  <text x="300" y="580" text-anchor="middle" fill="#fffaf0" font-family="Georgia,serif" font-size="24" letter-spacing="5">BOOKSTORE</text>
+  <text x="300" y="620" text-anchor="middle" fill="#d8b589" font-family="Arial,sans-serif" font-size="13" letter-spacing="3">A WORLD OF STORIES</text>
+</svg>

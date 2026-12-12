@@ -11,6 +11,8 @@ import java.util.List;
 @Repository
 public interface BookRepository extends JpaRepository<Book, Long> {
 
+    java.util.Optional<Book> findByTikiProductId(String tikiProductId);
+
     /**
      * Lấy danh sách sách nổi bật
      */
@@ -38,4 +40,6 @@ public interface BookRepository extends JpaRepository<Book, Long> {
      * Lấy top sách mới nhất
      */
     List<Book> findTop8ByOrderByCreatedAtDesc();
+
+    List<Book> findByTikiProductIdIsNotNull();
 }

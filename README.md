@@ -184,3 +184,6 @@ Sau khi ứng dụng khởi động thành công tại cổng `8080`, truy cập
 ├── oracle_scripts.sql                    # Kịch bản SQL Oracle (Tablespace, DDL, 10 Queries, DBA Scripts)
 └── pom.xml                               # Cấu hình Maven & Dependencies
 ```
+## Dữ liệu sách Tiki dùng trong cửa hàng demo
+
+Sách đã nhập từ Nhà Sách Tiki được lưu thành bản ghi `Book` và `BookVariant` bình thường, xuất hiện trong `/books`, trang chủ và `/admin/books`. Trang chi tiết dùng chung giao diện cửa hàng; điểm số và nhận xét được chú thích nguồn Tiki. Dữ liệu mẫu hiện có 99 đầu sách từ 5 trang đầu của danh mục.

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Đơn Hàng - BookStore</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body class="admin-body">
+
+    <!-- Dedicated Admin Sidebar -->
+    <div th:replace="~{admin/layout :: sidebar('orders')}"></div>
+
+    <!-- Admin Main Wrapper -->
+    <div class="admin-main-wrapper">
+        <!-- Dedicated Admin Topbar -->
+        <div th:replace="~{admin/layout :: topbar('Danh Sách Đơn Hàng', 'Kinh doanh')}"></div>
+
+        <main class="admin-content">
+            <!-- Alerts -->
+            <div th:replace="~{admin/layout :: alerts}"></div>
+
+            <!-- Filter Banner (khi lọc theo user) -->
+            <div th:if="${filteredUser != null}" 
+                 style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 18px; border-radius: var(--radius-sm); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 32px; height: 32px; border-radius: var(--radius-full); background: #dbeafe; color: #1e40af; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem;">
+                        <span th:text="${#strings.substring(filteredUser.fullName, 0, 1).toUpperCase()}">U</span>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.88rem; font-weight: 600; color: #1e3a8a;">
+                            Danh sách đơn hàng của khách hàng: <span th:text="${filteredUser.fullName}"></span>
+                            <span style="font-size: 0.78rem; font-weight: normal; color: #3b82f6;" th:text="'(@' + ${filteredUser.username} + ')'"></span>
+                        </div>
+                        <div style="font-size: 0.78rem; color: #60a5fa; margin-top: 2px;" th:text="'Tổng cộng ' + ${orders.size()} + ' đơn hàng đã đặt'">0 đơn hàng</div>
+                    </div>
+                </div>
+                <a href="/admin/orders" class="admin-btn admin-btn-secondary admin-btn-sm" style="background: #ffffff;">
+                    &larr; Xem tất cả đơn hàng
+                </a>
+            </div>
+
+            <!-- Page Title -->
+            <div style="margin-bottom: 24px;">
+                <h1 style="font-size: 1.5rem; font-weight: 700; color: #0f172a;">Quản Lý Đơn Hàng Đặt Mua</h1>
+                <p style="font-size: 0.88rem; color: var(--admin-text-muted); margin-top: 4px;">
+                    Theo dõi tiến độ đơn sách và cập nhật trạng thái giao hàng cho khách hàng.
+                </p>
+            </div>
+
+            <!-- Orders Table Card -->
+            <div class="admin-card">
+                <div th:if="${orders.isEmpty()}" style="padding: 48px; text-align: center; color: var(--admin-text-muted);">
+                    <div style="width: 44px; height: 44px; margin: 0 auto 12px; color: var(--admin-text-light);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                    </div>
+                    Chưa có đơn hàng nào trong hệ thống.
+                </div>
+
+                <div th:unless="${orders.isEmpty()}" style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn &amp; PTTT</th>
+                                <th>Khách hàng</th>
+                                <th>Thanh toán</th>
+                                <th>Tổng tiền</th>
+                                <th>Thời gian</th>
+                                <th>Tiến độ đơn</th>
+                                <th style="text-align: right;">Xử lý &amp; Hóa đơn</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="order : ${orders}">
+                                <td>
+                                    <a th:href="@{/admin/orders/{id}(id=${order.id})}"
+                                       style="color: #2563eb; font-weight: 700; font-family: monospace; text-decoration: none;"
+                                       th:text="${order.orderCode}">ORD-123</a>
+                                    <div style="font-size: 0.74rem; color: var(--admin-text-muted); margin-top: 2px;"
+                                         th:text="${order.paymentMethodDisplay}">COD</div>
+                                    <span th:if="${order.voucherCode != null}"
+                                          style="display: inline-block; margin-top: 3px; font-size: 0.68rem; background: #dcfce7; color: #166534; padding: 1px 6px; border-radius: 4px; font-weight: 600;"
+                                          th:text="'Mã: ' + ${order.voucherCode}">Mã: SACHMOI15</span>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 600; color: #0f172a;" th:text="${order.customerName}">Nguyễn Văn A</div>
+                                    <div style="font-size: 0.78rem; color: var(--admin-text-muted);" th:text="${order.customerPhone}">0912345678</div>
+                                    <div style="font-size: 0.75rem; color: #64748b; max-width: 210px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                         th:text="${order.shippingAddress}">Địa chỉ</div>
+                                </td>
+                                <td>
+                                    <span th:class="'admin-status-badge ' + ${order.paymentStatus.badgeClass}"
+                                          th:text="${order.paymentStatus.displayName}">Chưa thanh toán</span>
+                                </td>
+                                <td>
+                                    <strong style="color: #0f172a;" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">100.000 đ</strong>
+                                    <div style="font-size: 0.72rem; color: var(--admin-text-muted);" th:text="${order.totalItemQuantity} + ' cuốn'">2 cuốn</div>
+                                </td>
+                                <td style="font-size: 0.8rem; color: var(--admin-text-muted);" th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                                <td>
+                                    <span th:class="'admin-status-badge ' + ${order.orderStatus.badgeClass}" th:text="${order.orderStatus.displayName}">Chờ xử lý</span>
+                                </td>
+                                <td style="text-align: right;">
+                                    <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
+                                        <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="POST" style="display: inline-flex; align-items: center; gap: 4px;">
+                                            <select name="status" style="padding: 5px 8px; font-size: 0.76rem; border: 1px solid var(--admin-border); border-radius: var(--radius-xs); background: #ffffff;">
+                                                <option th:each="st : ${statuses}"
+                                                        th:value="${st.name()}"
+                                                        th:text="${st.displayName}"
+                                                        th:selected="${order.orderStatus == st}">
+                                                </option>
+                                            </select>
+                                            <button type="submit" class="admin-btn admin-btn-secondary admin-btn-sm">Lưu</button>
+                                        </form>
+                                        <a th:href="@{/admin/orders/{id}(id=${order.id})}" class="admin-btn admin-btn-primary admin-btn-sm">Chi tiết</a>
+                                        <a th:href="@{/admin/orders/{id}/invoice(id=${order.id})}" target="_blank" class="admin-btn admin-btn-secondary admin-btn-sm" title="In hóa đơn">In HĐ</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

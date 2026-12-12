@@ -12,4 +12,6 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     List<Category> findAllByOrderByNameAsc();
 
     boolean existsByName(String name);
+
+    java.util.Optional<Category> findByName(String name);
 }

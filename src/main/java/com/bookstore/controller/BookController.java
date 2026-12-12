@@ -3,6 +3,9 @@ package com.bookstore.controller;
 import com.bookstore.model.Book;
 import com.bookstore.model.BookVariant;
 import com.bookstore.service.BookService;
+import com.bookstore.repository.TikiBookRepository;
+import com.bookstore.repository.TikiReviewRepository;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,9 +20,13 @@ import java.util.Map;
 public class BookController {
 
     private final BookService bookService;
+    private final TikiBookRepository tikiBookRepository;
+    private final TikiReviewRepository tikiReviewRepository;
 
-    public BookController(BookService bookService) {
+    public BookController(BookService bookService, TikiBookRepository tikiBookRepository, TikiReviewRepository tikiReviewRepository) {
         this.bookService = bookService;
+        this.tikiBookRepository = tikiBookRepository;
+        this.tikiReviewRepository = tikiReviewRepository;
     }
 
     /**
@@ -34,6 +41,11 @@ public class BookController {
 
         model.addAttribute("book", book);
         model.addAttribute("defaultVariant", defaultVariant);
+        List<com.bookstore.model.TikiReview> tikiReviews = book.getTikiProductId() == null ? List.of()
+                : tikiBookRepository.findByTikiProductId(book.getTikiProductId())
+                .map(source -> tikiReviewRepository.findByBookIdOrderByReviewedAtDesc(source.getId()))
+                .orElse(List.of());
+        model.addAttribute("tikiReviews", tikiReviews);
         return "books/detail";
     }
 

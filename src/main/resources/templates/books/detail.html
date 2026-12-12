@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${book.title} + ' - BookStore Nhà Sách'">Chi tiết tác phẩm</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=8)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=10)}">
 </head>
 <body>
 
     <!-- Header Fragment -->
     <div th:replace="~{layout/header :: header}"></div>
 
-    <main class="container">
+    <main class="container book-detail-page">
         <!-- Alerts Fragment -->
         <div th:replace="~{layout/alerts :: alerts}"></div>
 
@@ -30,7 +30,7 @@
         <div class="detail-layout">
             <!-- Left Column: Book Cover & Assurances -->
             <div class="detail-cover-col">
-                <img th:src="${book.imageUrl}" th:alt="${book.title}" class="detail-cover-img" id="productCoverImg">
+                <img th:src="${book.imageUrl}" th:alt="${book.title}" class="detail-cover-img" id="productCoverImg" onerror="this.onerror=null;this.src='/images/book-cover-placeholder.svg';">
 
                 <div class="detail-assurances">
                     <div class="detail-assurance-item">
@@ -69,6 +69,10 @@
                     <div th:if="${book.publishYear != null}">Năm xuất bản: <strong th:text="${book.publishYear}">2024</strong></div>
                     <div th:if="${book.isbn != null}">Mã ISBN: <strong th:text="${book.isbn}">ISBN</strong></div>
                 </div>
+                <div th:if="${book.sourceRatingAverage != null}" style="margin:10px 0;color:#a16207;font-weight:600;">
+                    <span>★ </span><span th:text="${book.sourceRatingAverage}"></span>
+                    <span th:text="' / 5 · ' + ${book.sourceReviewCount} + ' đánh giá trên Tiki'"></span>
+                </div>
 
                 <!-- CORE VARIANT SELECTOR -->
                 <div class="variant-module">
@@ -97,6 +101,7 @@
                 </div>
 
                 <!-- DYNAMIC PRICE DISPLAY -->
+                <section class="detail-purchase-panel" aria-label="TÃ¹y chá»n mua sÃ¡ch">
                 <div class="detail-price-strip">
                     <span class="detail-price-main" id="displayPrice"
                           th:text="${#numbers.formatDecimal(defaultVariant.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">100.000 đ</span>
@@ -151,6 +156,7 @@
                         </div>
                     </div>
                 </form>
+                </section>
 
                 <!-- DESCRIPTION -->
                 <div class="detail-description-section">
@@ -159,6 +165,16 @@
                         Mô tả chi tiết cuốn sách...
                     </div>
                 </div>
+                <section th:if="${tikiReviews != null && !#lists.isEmpty(tikiReviews)}" style="margin-top:28px;">
+                    <h3>Nhận xét của độc giả</h3>
+                    <article th:each="review : ${tikiReviews}" style="padding:14px 0;border-bottom:1px solid #e5e7eb;">
+                        <strong th:text="${review.reviewerName}">Người mua</strong>
+                        <span th:text="' · ' + ${review.rating} + ' / 5 sao'" style="margin-left:8px;color:#a16207;"></span>
+                        <p th:if="${review.content != null && !review.content.isBlank()}" th:text="${review.content}" style="margin:8px 0;"></p>
+                        <small th:text="${review.reviewedAt != null ? #temporals.format(review.reviewedAt,'dd/MM/yyyy') : ''}"></small>
+                        <small> · Nguồn: Tiki</small>
+                    </article>
+                </section>
             </div>
         </div>
     </main>
