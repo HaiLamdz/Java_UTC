@@ -69,6 +69,9 @@ CREATE TABLE books (
     category_id NUMBER,
     is_featured NUMBER(1) DEFAULT 0 CHECK (is_featured IN (0, 1)),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    tiki_product_id VARCHAR2(40) UNIQUE,                 -- Mã sản phẩm gốc của sách nạp từ catalog demo
+    source_rating_average NUMBER(3, 2) CHECK (source_rating_average BETWEEN 0 AND 5), -- Điểm đánh giá trung bình từ nguồn
+    source_review_count NUMBER(8) DEFAULT 0 CHECK (source_review_count >= 0),         -- Số lượt đánh giá từ nguồn
     CONSTRAINT fk_books_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
 );
 
@@ -82,6 +85,7 @@ CREATE TABLE book_variants (
     original_price NUMBER(12, 2) CHECK (original_price >= 0),
     stock_quantity NUMBER(8) DEFAULT 0 NOT NULL CHECK (stock_quantity >= 0),
     is_default NUMBER(1) DEFAULT 0 CHECK (is_default IN (0, 1)),
+    image_url VARCHAR2(500),
     CONSTRAINT fk_variants_book FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE
 );
 
@@ -94,7 +98,11 @@ CREATE TABLE orders (
     shipping_address VARCHAR2(255) NOT NULL,
     note VARCHAR2(500),
     payment_method VARCHAR2(50) DEFAULT 'COD' NOT NULL,
+    payment_status VARCHAR2(30) DEFAULT 'UNPAID' CHECK (payment_status IN ('UNPAID', 'WAITING_CONFIRM', 'PAID', 'REFUNDED')),
     order_status VARCHAR2(30) DEFAULT 'PENDING' NOT NULL CHECK (order_status IN ('PENDING', 'CONFIRMED', 'SHIPPING', 'COMPLETED', 'CANCELLED')),
+    subtotal_amount NUMBER(14, 2) DEFAULT 0,
+    discount_amount NUMBER(14, 2) DEFAULT 0,
+    voucher_code VARCHAR2(30),
     total_amount NUMBER(14, 2) DEFAULT 0 NOT NULL,
     user_id NUMBER,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -122,9 +130,12 @@ CREATE TABLE order_items (
 CREATE TABLE book_ai_summaries (
     id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     book_id NUMBER NOT NULL UNIQUE,
+    hook_question CLOB,
     short_summary CLOB NOT NULL,
+    sections_json CLOB,
     key_takeaways CLOB,
     target_audience CLOB,
+    author_bio CLOB,
     reading_time_minutes NUMBER(6) DEFAULT 240,
     ai_model VARCHAR2(80),
     generated_count NUMBER(6) DEFAULT 1,
@@ -166,6 +177,35 @@ CREATE TABLE stock_receipts (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_receipt_variant FOREIGN KEY (variant_id) REFERENCES book_variants(id) ON DELETE SET NULL
 );
+
+-- Bảng 10: BOOK_REVIEWS (Đánh giá & nhận xét sách của khách hàng, mỗi khách 1 đánh giá / 1 đầu sách)
+CREATE TABLE book_reviews (
+    id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    book_id NUMBER NOT NULL,
+    user_id NUMBER NOT NULL,
+    rating NUMBER(1) NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    review_text VARCHAR2(1000) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP,
+    CONSTRAINT uk_book_review_user UNIQUE (book_id, user_id),
+    CONSTRAINT fk_reviews_book FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
+    CONSTRAINT fk_reviews_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Dữ liệu mẫu BOOK_REVIEWS (chạy sau khi đã có dữ liệu USERS và BOOKS):
+-- mỗi khách hàng đánh giá 3 đầu sách đầu tiên
+INSERT INTO book_reviews (book_id, user_id, rating, review_text)
+SELECT b.id, u.id,
+       CASE MOD(b.id + u.id, 3) WHEN 0 THEN 5 WHEN 1 THEN 4 ELSE 3 END,
+       'Sách hay, đóng gói cẩn thận, giao hàng nhanh.'
+FROM (SELECT id FROM books ORDER BY id FETCH FIRST 3 ROWS ONLY) b
+CROSS JOIN (SELECT id FROM users WHERE role = 'ROLE_CUSTOMER') u;
+COMMIT;
+
+-- Nếu CSDL cũ đã được Hibernate (ddl-auto=update) tạo 2 bảng TIKI_BOOKS / TIKI_REVIEWS
+-- thì xóa đi vì ứng dụng không còn dùng:
+-- DROP TABLE tiki_reviews PURGE;
+-- DROP TABLE tiki_books PURGE;
 
 -- ==============================================================
 -- PHẦN III (MỤC 3): TẬP HỢP 10 CÂU TRUY VẤN SQL BẮT BUỘC
@@ -244,6 +284,18 @@ SELECT b.title, v.variant_name, v.stock_quantity,
        DENSE_RANK() OVER (PARTITION BY b.id ORDER BY v.stock_quantity DESC) AS stock_rank
 FROM books b
 JOIN book_variants v ON b.id = v.book_id;
+
+-- Câu 11 (Gom nhóm nhiều bảng): Điểm đánh giá trung bình của từng đầu sách,
+-- kết hợp đánh giá của khách hàng trên hệ thống (BOOK_REVIEWS) và điểm nguồn lưu trong BOOKS
+SELECT b.id, b.title,
+       COUNT(r.id) AS customer_reviews,
+       ROUND(AVG(r.rating), 2) AS customer_avg_rating,
+       NVL(b.source_review_count, 0) AS source_reviews,
+       b.source_rating_average AS source_avg_rating
+FROM books b
+LEFT JOIN book_reviews r ON r.book_id = b.id
+GROUP BY b.id, b.title, b.source_review_count, b.source_rating_average
+ORDER BY customer_reviews DESC, b.title;
 
 -- ==============================================================
 -- PHẦN IV (MỤC 4): QUẢN TRỊ CSDL ORACLE (5 ĐIỂM)

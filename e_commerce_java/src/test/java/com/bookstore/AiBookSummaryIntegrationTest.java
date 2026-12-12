@@ -76,7 +76,7 @@ class AiBookSummaryIntegrationTest {
         mockMvc.perform(get("/books/" + book.getId()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("reader-reviews")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Khách hàng đánh giá")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Độc giả nói gì về cuốn sách?")));
 
         mockMvc.perform(post("/books/" + book.getId() + "/reviews")
                         .param("rating", "5")

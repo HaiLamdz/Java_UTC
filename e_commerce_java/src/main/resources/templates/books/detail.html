@@ -328,19 +328,7 @@
                 </aside>
 
                 <div class="review-list">
-                    <article class="review-card" th:each="review : ${tikiReviews}">
-                        <div class="review-card-top">
-                            <div class="review-reader-avatar" th:text="${#strings.substring(review.reviewerName ?: 'T', 0, 1)}">T</div>
-                            <div class="review-reader-details">
-                                <strong th:text="${review.reviewerName ?: 'Người mua'}">Người mua</strong>
-                                <time th:if="${review.reviewedAt != null}" th:datetime="${review.reviewedAt}"
-                                      th:text="${#temporals.format(review.reviewedAt, 'dd/MM/yyyy')}">01/01/2026</time>
-                            </div>
-                            <div class="review-stars review-card-stars"><span th:text="${review.rating} + ' / 5 sao'">5 / 5 sao</span></div>
-                        </div>
-                        <p class="review-comment" th:text="${review.content ?: 'Độc giả đánh giá sản phẩm.'}"></p>
-                    </article>
-                    <article class="review-empty" th:if="${bookReviews.isEmpty() && tikiReviews.isEmpty()}">
+                    <article class="review-empty" th:if="${bookReviews.isEmpty()}">
                         <span>✧</span>
                         <h3>Cuốn sách đang chờ đánh giá đầu tiên</h3>
                         <p>Hãy là người đầu tiên chia sẻ cảm nhận của bạn.</p>
