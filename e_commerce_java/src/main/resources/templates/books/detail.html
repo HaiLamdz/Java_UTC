@@ -328,10 +328,28 @@
                 </aside>
 
                 <div class="review-list">
-                    <article class="review-empty" th:if="${bookReviews.isEmpty()}">
+                    <article class="review-empty" th:if="${bookReviews.isEmpty() && sourceBookReviews.isEmpty()}">
                         <span>✧</span>
                         <h3>Cuốn sách đang chờ đánh giá đầu tiên</h3>
                         <p>Hãy là người đầu tiên chia sẻ cảm nhận của bạn.</p>
+                    </article>
+
+                    <article class="review-card" th:each="review : ${sourceBookReviews}">
+                        <div class="review-card-top">
+                            <div class="review-reader-avatar"
+                                 th:text="${#strings.substring(review.reviewerName ?: 'Độc giả', 0, 1)}">Đ</div>
+                            <div class="review-reader-details">
+                                <strong th:text="${review.reviewerName ?: 'Độc giả'}">Độc giả</strong>
+                                <time th:if="${review.reviewedAt != null}" th:datetime="${review.reviewedAt}"
+                                      th:text="${#temporals.format(review.reviewedAt, 'dd/MM/yyyy')}">01/01/2026</time>
+                            </div>
+                            <div class="review-stars review-card-stars" aria-label="Số sao">
+                                <span th:each="star : ${#numbers.sequence(1, 5)}"
+                                      th:classappend="${review.rating >= star} ? 'filled' : ''">★</span>
+                            </div>
+                        </div>
+                        <p class="review-comment" th:text="${review.content}">Cảm nhận của bạn đọc.</p>
+                        <span class="review-edited">Đánh giá tham khảo</span>
                     </article>
 
                     <article class="review-card" th:each="review : ${bookReviews}">

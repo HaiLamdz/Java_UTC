@@ -7,6 +7,7 @@ import com.bookstore.model.BookVariant;
 import com.bookstore.repository.BookAiSummaryRepository;
 import com.bookstore.repository.BookRepository;
 import com.bookstore.repository.BookReviewRepository;
+import com.bookstore.repository.ImportedBookReviewRepository;
 import com.bookstore.repository.BookVariantRepository;
 import com.bookstore.repository.UserRepository;
 import com.bookstore.service.AiBookSummaryService;
@@ -54,6 +55,9 @@ class AiBookSummaryIntegrationTest {
     private BookReviewRepository bookReviewRepository;
 
     @Autowired
+    private ImportedBookReviewRepository importedBookReviewRepository;
+
+    @Autowired
     private UserRepository userRepository;
 
     @Autowired
@@ -76,7 +80,7 @@ class AiBookSummaryIntegrationTest {
         mockMvc.perform(get("/books/" + book.getId()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("reader-reviews")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Độc giả nói gì về cuốn sách?")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Khách hàng đánh giá")));
 
         mockMvc.perform(post("/books/" + book.getId() + "/reviews")
                         .param("rating", "5")
@@ -112,6 +116,18 @@ class AiBookSummaryIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"keyword\" value=\"a\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Trang 2 /")));
+    }
+
+    @Test
+    void shouldSeedAndRenderImportedBookReviewsFromBundledCatalog() throws Exception {
+        Book book = bookRepository.findByTikiProductId("7953305").orElseThrow();
+        var importedReviews = importedBookReviewRepository.findTop10ByBook_IdOrderByReviewedAtDesc(book.getId());
+        assertThat(importedReviews).isNotEmpty();
+
+        mockMvc.perform(get("/books/" + book.getId()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Đánh giá tham khảo")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(importedReviews.get(0).getContent())));
     }
 
     @Test

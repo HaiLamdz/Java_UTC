@@ -6,6 +6,7 @@ import com.bookstore.dto.AiSummaryDto;
 import com.bookstore.model.Book;
 import com.bookstore.model.BookVariant;
 import com.bookstore.model.User;
+import com.bookstore.repository.ImportedBookReviewRepository;
 import com.bookstore.service.BookReviewService;
 import com.bookstore.service.AiBookSummaryService;
 import com.bookstore.service.BookService;
@@ -25,13 +26,16 @@ public class BookController {
     private final BookService bookService;
     private final AiBookSummaryService aiBookSummaryService;
     private final BookReviewService bookReviewService;
+    private final ImportedBookReviewRepository importedBookReviewRepository;
 
     public BookController(BookService bookService,
                           AiBookSummaryService aiBookSummaryService,
-                          BookReviewService bookReviewService) {
+                          BookReviewService bookReviewService,
+                          ImportedBookReviewRepository importedBookReviewRepository) {
         this.bookService = bookService;
         this.aiBookSummaryService = aiBookSummaryService;
         this.bookReviewService = bookReviewService;
+        this.importedBookReviewRepository = importedBookReviewRepository;
     }
 
     /**
@@ -56,6 +60,7 @@ public class BookController {
         model.addAttribute("reviewCount", totalReviewCount);
         model.addAttribute("reviewAverage", totalReviewAverage);
         model.addAttribute("bookReviews", reviewData.latest());
+        model.addAttribute("sourceBookReviews", importedBookReviewRepository.findTop10ByBook_IdOrderByReviewedAtDesc(id));
         model.addAttribute("currentBookReview", reviewData.currentUserReview());
         return "books/detail";
     }
